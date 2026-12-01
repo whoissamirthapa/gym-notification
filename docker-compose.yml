@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gym-sms-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: gym_sms
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gym_sms"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gym-sms-api
+    restart: always
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      # Override host-only DATABASE_URL (localhost:5433) with Docker network hostname (postgres:5432)
+      DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/gym_sms?schema=public"
+      PORT: ${PORT:-3000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: gym-sms-web
+    restart: always
+    ports:
+      - "5173:80"
+      - "80:80"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
