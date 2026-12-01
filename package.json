@@ -1,0 +1,11 @@
+{
+  "name": "gym-sms-planner-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "seed": "npm --prefix backend run seed",
+    "simulate": "npm --prefix backend run simulate",
+    "test": "npm --prefix backend test",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build"
+  }
+}

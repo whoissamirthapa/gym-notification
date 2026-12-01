@@ -1,0 +1,102 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum SendStatus {
+  planned
+  skipped_opt_out
+  not_scheduled
+  sent
+  delivered
+  undelivered
+  failed
+}
+
+model Branch {
+  id               Int              @id @default(autoincrement())
+  name             String           @db.VarChar(100)
+  timezone         String           @db.VarChar(50)
+  members          Member[]
+  campaignBranches CampaignBranch[]
+  sends            Send[]
+
+  @@map("branches")
+}
+
+model Member {
+  id        Int      @id @default(autoincrement())
+  branchId  Int      @map("branch_id")
+  name      String   @db.VarChar(150)
+  phone     String   @db.VarChar(50)
+  smsOptOut Boolean  @default(false) @map("sms_opt_out")
+  branch    Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  sends     Send[]
+
+  @@index([branchId, id])
+  @@map("members")
+}
+
+model Campaign {
+  id                  Int              @id @default(autoincrement())
+  name                String           @db.VarChar(150)
+  startDate           String           @default("2026-10-23") @map("start_date") @db.VarChar(10)
+  endDate             String           @default("2026-10-29") @map("end_date") @db.VarChar(10)
+  allowedDays         Int[]            @default([1, 2, 3, 4, 5, 6]) @map("allowed_days")
+  sendWindowStart     String           @default("09:00:00") @map("send_window_start") @db.VarChar(8)
+  sendWindowEnd       String           @default("20:00:00") @map("send_window_end") @db.VarChar(8)
+  slotIntervalMinutes Int              @default(2) @map("slot_interval_minutes")
+  createdAt           DateTime         @default(now()) @map("created_at")
+  updatedAt           DateTime         @updatedAt @map("updated_at")
+  branches            CampaignBranch[]
+  sends               Send[]
+
+  @@map("campaigns")
+}
+
+model CampaignBranch {
+  campaignId Int      @map("campaign_id")
+  branchId   Int      @map("branch_id")
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  branch     Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, branchId])
+  @@map("campaign_branches")
+}
+
+model Send {
+  id            Int            @id @default(autoincrement())
+  campaignId    Int            @map("campaign_id")
+  memberId      Int            @map("member_id")
+  branchId      Int            @map("branch_id")
+  status        SendStatus     @default(planned)
+  scheduledAt   DateTime?      @map("scheduled_at")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  campaign      Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  member        Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  branch        Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  webhookEvents WebhookEvent[]
+
+  @@unique([campaignId, memberId], name: "uq_campaign_member")
+  @@index([campaignId, branchId, status])
+  @@index([campaignId, scheduledAt])
+  @@map("sends")
+}
+
+model WebhookEvent {
+  id         Int      @id @default(autoincrement())
+  eventId    String   @unique @map("event_id") @db.VarChar(100)
+  sendId     Int      @map("send_id")
+  status     String   @db.VarChar(50)
+  occurredAt DateTime @map("occurred_at")
+  receivedAt DateTime @default(now()) @map("received_at")
+  send       Send     @relation(fields: [sendId], references: [id], onDelete: Cascade)
+
+  @@index([sendId])
+  @@map("webhook_events")
+}
