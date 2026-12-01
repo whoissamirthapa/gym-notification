@@ -20,16 +20,19 @@ A real-time SMS campaign planning and delivery status tracking system for gym ch
 ## Quick Start (Docker Compose)
 
 1. **Switch to the `dev` branch**:
+
    ```bash
    git checkout dev
    ```
 
 2. **Start PostgreSQL, the Express API, and the React web app**:
+
    ```bash
    docker compose up --build
    ```
 
 3. **Seed the database** (in a new terminal once containers are healthy):
+
    ```bash
    docker compose exec api npm run seed
    ```
@@ -40,6 +43,7 @@ A real-time SMS campaign planning and delivery status tracking system for gym ch
    - **PostgreSQL**: `localhost:5433` (User: `postgres`, Password: `postgres`, DB: `gym_sms`)
 
    Click **Plan Sends** in the web dashboard (or `POST /campaigns/1/plan`), then run the simulator to watch live delivery updates stream in:
+
    ```bash
    docker compose exec api npm run simulate
    ```
@@ -49,10 +53,12 @@ A real-time SMS campaign planning and delivery status tracking system for gym ch
 ## Running Locally Without Docker
 
 ### 1. Prerequisites
+
 - Node.js v20+
 - PostgreSQL running locally on port `5433` (or update `backend/.env`)
 
 ### 2. Configure Environment, Database & Seed
+
 ```bash
 # Switch to dev branch
 git checkout dev
@@ -67,12 +73,14 @@ npm run seed
 ```
 
 ### 3. Run Backend API
+
 ```bash
 npm run dev
 # Starts on http://localhost:3000
 ```
 
 ### 4. Run Frontend Dashboard
+
 ```bash
 # In a second terminal, from repo root
 cd frontend
@@ -83,22 +91,11 @@ npm run dev
 
 ---
 
-## Running the Automated Test Suite
+## Running the Simulation
 
 From the repo root (on `dev`, with PostgreSQL running):
 
-```bash
-npm test
-```
-
-Or inside `backend/`:
-
-```bash
-cd backend
-npm test
-```
-
----
+````bash
 
 ## Running the Webhook Simulator (Local)
 
@@ -111,7 +108,7 @@ npm run simulate
 # Or directly in backend
 cd backend
 npm run simulate
-```
+````
 
 ---
 
@@ -119,13 +116,13 @@ npm run simulate
 
 All timestamps are strictly **ISO-8601 UTC**.
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/campaigns/:id/plan` | Calculates and saves each send time per branch. Fully idempotent. |
-| `GET` | `/campaigns/:id/summary` | Aggregated counts per branch and status, plus min/max send windows. |
-| `GET` | `/campaigns/:id/sends` | Keyset-paginated list of sends. Supports `branchId`, `status`, `cursor`, `limit`. |
-| `POST` | `/webhooks/provider` | Receives carrier webhook events: `{ eventId, sendId, status, occurredAt }`. |
-| `GET` | `/campaigns/:id/stream` | Server-Sent Events (SSE) live updates stream. |
+| Method | Endpoint                 | Description                                                                       |
+| :----- | :----------------------- | :-------------------------------------------------------------------------------- |
+| `POST` | `/campaigns/:id/plan`    | Calculates and saves each send time per branch. Fully idempotent.                 |
+| `GET`  | `/campaigns/:id/summary` | Aggregated counts per branch and status, plus min/max send windows.               |
+| `GET`  | `/campaigns/:id/sends`   | Keyset-paginated list of sends. Supports `branchId`, `status`, `cursor`, `limit`. |
+| `POST` | `/webhooks/provider`     | Receives carrier webhook events: `{ eventId, sendId, status, occurredAt }`.       |
+| `GET`  | `/campaigns/:id/stream`  | Server-Sent Events (SSE) live updates stream.                                     |
 
 ---
 
