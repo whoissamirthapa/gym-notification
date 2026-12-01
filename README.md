@@ -91,15 +91,9 @@ npm run dev
 
 ---
 
-## Running the Simulation
-
-From the repo root (on `dev`, with PostgreSQL running):
-
-````bash
-
 ## Running the Webhook Simulator (Local)
 
-After planning sends (via UI **Plan Sends** button or `POST /campaigns/1/plan`), run the simulator with **50 concurrent parallel requests**:
+From the repo root (on `dev`, with PostgreSQL running), after planning sends (via UI **Plan Sends** button or `POST /campaigns/1/plan`), run the simulator with **50 concurrent parallel requests**:
 
 ```bash
 # From root
@@ -108,7 +102,7 @@ npm run simulate
 # Or directly in backend
 cd backend
 npm run simulate
-````
+```
 
 ---
 
